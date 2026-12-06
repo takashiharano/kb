@@ -68,17 +68,24 @@ def send_api_response(act, status, data=None):
         status_map = {
             'INVALID_REQUEST': 400,
             'ILLEGAL_DATA_ID': 400,
+            'INVALID_TOKEN': 401,
+            'NEED_PWD_CHG': 403,
             'FORBIDDEN': 403,
             'NO_ACCESS_RIGHTS': 403,
             'DATA_FORBIDDEN': 403,
             'REPOSITORY_NOT_FOUND': 404,
             'DATA_NOT_FOUND': 404,
-            'REPO_BUSY': 503
+            'REPO_BUSY': 503,
+            'SYSTEM_BUSY': 503
         }
         http_status = status_map.get(status, 500)
         result = {'error': status if http_status != 500 else 'INTERNAL_ERROR'}
 
-    websys.send_response(result, 'application/json', status=http_status, scramble=False)
+    headers = None
+    if status == 'INVALID_TOKEN':
+        headers = [{'WWW-Authenticate': 'Bearer error="invalid_token"'}]
+
+    websys.send_response(result, 'application/json', headers=headers, status=http_status, scramble=False)
 
 #------------------------------------------------------------------------------
 def build_api_data_list(data_list):
@@ -96,17 +103,6 @@ def build_api_data_list(data_list):
         result.append(content)
 
     return result
-
-#------------------------------------------------------------------------------
-def has_valid_api_token():
-    api_token = get_request_param('api_token')
-    if not api_token:
-        return False
-    for i in range(len(appconfig.api_tokens)):
-        token = appconfig.api_tokens[i]
-        if token and api_token == token:
-            return True
-    return False
 
 #------------------------------------------------------------------------------
 # api.cgi?act=get_data&id=1
@@ -561,7 +557,7 @@ def proc_export_data(context):
     return None
 
 def proc_export_data_all(context):
-    if not context.is_admin() and not has_valid_api_token():
+    if not context.is_admin():
         kblog.write_operation_log(context, 'EXPORT_ALL_DATA:FORBIDDEN', repo='', dataid='')
         send_error_text('NO_ACCESS_RIGHTS')
         return None
@@ -707,6 +703,11 @@ def main():
     websys.init(http_scramble=appconfig.default_http_scramble)
     context = websys.on_access()
 
+    status = context.get_status()
+    if context.get_auth_type() == 'bearer' and status != 'OK':
+        send_api_response(None, status)
+        return
+
     act = get_request_param('act')
     mutating_actions = (
         'save_data',
@@ -735,7 +736,7 @@ def main():
         proc_api(context, act)
     else:
         repo = get_request_param('repo')
-        if kb.is_authorized(context) or has_valid_api_token() or kb.is_anonymous_allowed(repo):
+        if kb.is_authorized(context) or kb.is_anonymous_allowed(repo):
             proc_api(context, act)
         else:
             proc_on_forbidden(act)

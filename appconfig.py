@@ -30,5 +30,3 @@ default_http_scramble = True
 default_data_scramble = True
 data_scramble_key = 'xyz'
 default_scramble_key = 'xyz'
-
-api_tokens = ['']
