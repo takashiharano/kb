@@ -184,12 +184,12 @@ def load_repo_props(repo):
 # ]
 def load_categories(repo):
     path = get_categories_file_path(repo)
-    categories = util.load_dict(path, None)
+    categories = util.load_json(path, None)
     if categories is not None:
         return categories
 
     path = get_categories_file_path(None)
-    categories = util.load_dict(path, [])
+    categories = util.load_json(path, [])
 
     return categories
 
