@@ -35,7 +35,7 @@ def write_log(data):
 #----------------------------------------------------------
 def write_app_log(user, op_type, repo, dataid, info=''):
     now = util.get_timestamp()
-    date_time = util.get_datetime_str(now, fmt='%Y-%m-%dT%H:%M:%S.%f')
+    date_time = util.get_datetime_string(now, fmt='%Y-%m-%dT%H:%M:%S.%f')
 
     if repo is None:
         repo = ''

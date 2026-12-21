@@ -545,7 +545,7 @@ def proc_export_data(context):
     unscramble = p_unscramble == '1'
     b = kb.export_data(repo, unscramble)
 
-    timestamp = util.get_datetime_str(fmt='%Y%m%dT%H%M%S')
+    timestamp = util.get_datetime_string(fmt='%Y%m%dT%H%M%S')
     filename = 'kbdata'
     if repo != kb.get_default_repo_id():
         filename += '-' + repo
@@ -565,7 +565,7 @@ def proc_export_data_all(context):
     p_unscramble = websys.get_raw_request_param('unscramble')
     unscramble = p_unscramble == '1'
 
-    timestamp = util.get_datetime_str(fmt='%Y%m%dT%H%M%S')
+    timestamp = util.get_datetime_string(fmt='%Y%m%dT%H%M%S')
     fllename = 'kbdata-all-' + timestamp + '.zip'
 
     b = kb.export_all_data(unscramble)
