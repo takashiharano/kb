@@ -566,13 +566,13 @@ def proc_export_data_all(context):
     unscramble = p_unscramble == '1'
 
     timestamp = util.get_datetime_string(fmt='%Y%m%dT%H%M%S')
-    fllename = 'kbdata-all-' + timestamp + '.zip'
+    filename = 'kbdata-all-' + timestamp + '.zip'
 
     b = kb.export_all_data(unscramble)
 
     kblog.write_operation_log(context, 'EXPORT_ALL_DATA', repo='', dataid='')
 
-    util.send_as_file(b, filename=fllename)
+    util.send_as_file(b, filename=filename)
     return None
 
 #------------------------------------------------------------------------------
